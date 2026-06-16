@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBA Baseball Performance Facility — Financial Model & Design</title>
+<style>
+  :root{
+    --navy:#1e2d5a; --navy-dark:#0f2240; --gold:#c8b87a; --gold-dark:#a89850;
+    --ink:#1a1a1a; --muted:#5f5e5a; --hint:#8a8980; --line:#e2dfd7;
+    --bg:#f7f5f0; --card:#ffffff; --pos:#0f6e56; --neg:#993c1d;
+    --green:#2d6030; --blue:#1e2d5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.5;font-size:14px;
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px;}
+
+  /* HEADER */
+  .masthead{background:var(--navy);color:#fff;padding:24px 28px;border-radius:0 0 14px 14px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+    margin-bottom:8px;}
+  .mh-left{display:flex;align-items:center;gap:18px;}
+  .mh-left img{height:54px;width:auto;object-fit:contain;}
+  .mh-title .m{font-size:19px;font-weight:600;letter-spacing:.01em;}
+  .mh-title .s{font-size:12px;color:#9ca3b8;margin-top:3px;}
+  .curve-badge{background:var(--navy-dark);border:1px solid #3a6090;border-radius:6px;
+    padding:8px 18px;text-align:center;}
+  .curve-badge .l{font-size:10px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;}
+  .curve-badge .n{font-size:14px;font-weight:600;color:#fff;letter-spacing:.06em;margin-top:1px;}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:50;background:var(--bg);padding:14px 0;
+    display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:28px;}
+  .nav button{padding:8px 18px;border:1px solid #d4d1c8;border-radius:8px;background:transparent;
+    color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s;}
+  .nav button:hover{border-color:var(--navy);color:var(--navy);}
+  .nav button.active{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500;}
+
+  /* LOCATION TOGGLE */
+  .loc-toggle{display:flex;gap:8px;margin-bottom:24px;}
+  .loc-toggle button{padding:7px 18px;border:1px solid #d4d1c8;border-radius:8px;background:transparent;
+    color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit;}
+  .loc-toggle button.active{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600;}
+
+  /* SECTIONS */
+  .section{display:none;}
+  .section.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  h2.sec-title{font-size:22px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+  p.sec-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+
+  /* CARDS / METRICS */
+  .metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+  .metric .lbl{font-size:11px;color:var(--muted);margin-bottom:5px;}
+  .metric .val{font-size:23px;font-weight:600;}
+  .metric .sub{font-size:11px;color:var(--hint);margin-top:3px;}
+  .pos{color:var(--pos);} .neg{color:var(--neg);}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;}
+  .card h3{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:12px;
+    text-transform:uppercase;letter-spacing:.05em;}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;
+    border-bottom:1px solid var(--line);font-size:13px;gap:14px;}
+  .row:last-child{border-bottom:none;}
+  .row .v{font-weight:600;white-space:nowrap;}
+  .row .note{font-size:11px;color:var(--hint);}
+
+  /* TABLES */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}
+  th{text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;
+    border-bottom:2px solid #d4d1c8;font-size:12px;}
+  td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr.sh td{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.05em;padding-top:14px;background:transparent;}
+  tr.sub td{font-weight:600;background:#f4f2ec;}
+  tr.tot td{font-weight:700;background:#eceae2;border-top:2px solid #c4c1b8;}
+  .tnote{font-size:11px;color:var(--hint);}
+
+  /* TIER CARDS */
+  .tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .tier.feat{border:2px solid var(--gold);}
+  .tier .badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:6px;
+    background:#f0e8c8;color:#6a5a20;margin-bottom:8px;font-weight:600;}
+  .tier .name{font-size:16px;font-weight:600;margin-bottom:2px;}
+  .tier .price{font-size:24px;font-weight:700;color:var(--navy);margin:8px 0;}
+  .tier .price span{font-size:13px;font-weight:400;color:var(--muted);}
+  .tier .desc{font-size:11px;color:var(--muted);margin-bottom:10px;}
+  .tier .ct{font-size:11px;font-weight:600;color:var(--gold-dark);margin-bottom:8px;
+    padding-bottom:8px;border-bottom:1px solid var(--line);}
+  .tier .item{font-size:12px;color:var(--muted);padding:3px 0;display:flex;gap:6px;
+    align-items:flex-start;line-height:1.4;}
+  .tier .item .ck{color:var(--pos);flex-shrink:0;font-weight:700;}
+  .tier .item .xk{color:#b4b2a9;flex-shrink:0;font-weight:700;}
+
+  /* HIGHLIGHT */
+  .highlight{background:#f4f2ec;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;
+    padding:14px 18px;margin-bottom:18px;font-size:13px;line-height:1.7;}
+  .note{font-size:12px;color:var(--hint);border-top:1px solid var(--line);margin-top:16px;
+    padding-top:12px;line-height:1.6;}
+
+  /* CHART */
+  .chart-wrap{position:relative;width:100%;height:300px;margin:8px 0 24px;}
+  .chart-legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .chart-legend span{display:flex;align-items:center;gap:5px;}
+  .chart-legend .sw{width:20px;height:2px;display:inline-block;}
+
+  /* DESIGN */
+  .floorplan{width:100%;border:1px solid #c8c6c0;border-radius:10px;background:#f3f1eb;}
+  .leg{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;}
+  .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .leg-sw{width:14px;height:14px;border-radius:2px;flex-shrink:0;}
+
+  /* SHELL BOX */
+  .shell-box{background:#f4f2ec;border-radius:10px;padding:16px 20px;margin-bottom:20px;
+    font-size:13px;line-height:1.9;}
+  .shell-box .h{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px;
+    text-transform:uppercase;letter-spacing:.05em;}
+  .shell-box .ck{color:var(--pos);font-weight:700;margin-right:8px;}
+
+  .badge-t{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;
+    background:#e6eef8;color:#1e2d5a;margin-right:4px;font-weight:600;}
+  .badge-sd{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;
+    background:#e1f5ee;color:#085041;margin-right:4px;font-weight:600;}
+
+  .footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);
+    font-size:11px;color:var(--hint);line-height:1.7;}
+
+  @media (max-width:820px){
+    .metric-row{grid-template-columns:repeat(2,1fr);}
+    .two-col{grid-template-columns:1fr;}
+    .tier-grid{grid-template-columns:1fr;}
+    .masthead{flex-direction:column;align-items:flex-start;}
+    table{font-size:12px;}
+  }
+  @media print{
+    .nav{position:static;}
+    .section{display:block!important;page-break-after:always;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="mh-left">
+    <img src="data:image/webp;base64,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" alt="CBA Baseball"/>
+    <div class="mh-title">
+      <div class="m">CBA Baseball Performance Facility</div>
+      <div class="s">Business Plan &amp; Financial Model &nbsp;·&nbsp; Temecula, CA &amp; San Diego, CA &nbsp;·&nbsp; 9,000 SF</div>
+    </div>
+  </div>
+  <div class="curve-badge">
+    <div class="l">Facility design by</div>
+    <div class="n">CURVE SPORTS</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="nav">
+    <button class="active" data-tab="design">Facility design</button>
+    <button data-tab="buildout">Buildout costs</button>
+    <button data-tab="memberships">Membership model</button>
+    <button data-tab="pl">P&amp;L comparison</button>
+    <button data-tab="projections">36-month projections</button>
+    <button data-tab="returns">Investment return</button>
+  </div>
+
+  <!-- ============ DESIGN TAB ============ -->
+  <div class="section active" id="tab-design">
+    <h2 class="sec-title">Facility design</h2>
+    <p class="sec-sub">9,000 SF floor plan with open performance training floor. Curve Testing equipment (Trackman, VALD, Proteus, Senaptec) provided via Curve Sports lease.</p>
+
+    <svg class="floorplan" viewBox="0 0 680 490" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0L0 0 0 20" fill="none" stroke="#e2dfd7" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="sp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#1e2d5a" stroke-width="0.8" opacity="0.12"/>
+        </pattern>
+      </defs>
+      <rect width="680" height="490" fill="url(#g)"/>
+
+      <!-- CAGE -->
+      <rect x="232" y="34" width="414" height="402" fill="#e0ede7" stroke="#1e2d5a" stroke-width="2.5"/>
+      <line x1="232" y1="114" x2="646" y2="114" stroke="#1e2d5a" stroke-width="1" stroke-dasharray="8,5"/>
+      <line x1="232" y1="194" x2="646" y2="194" stroke="#1e2d5a" stroke-width="1" stroke-dasharray="8,5"/>
+      <line x1="232" y1="274" x2="646" y2="274" stroke="#1e2d5a" stroke-width="1" stroke-dasharray="8,5"/>
+      <line x1="232" y1="354" x2="646" y2="354" stroke="#1e2d5a" stroke-width="1" stroke-dasharray="8,5"/>
+      <polygon points="633,60 638,60 640,66 638,72 633,72 631,66" fill="white" opacity="0.8" stroke="#1e2d5a" stroke-width="0.5"/>
+      <polygon points="633,140 638,140 640,146 638,152 633,152 631,146" fill="white" opacity="0.8" stroke="#1e2d5a" stroke-width="0.5"/>
+      <polygon points="633,220 638,220 640,226 638,232 633,232 631,226" fill="white" opacity="0.8" stroke="#1e2d5a" stroke-width="0.5"/>
+      <polygon points="633,300 638,300 640,306 638,312 633,312 631,306" fill="white" opacity="0.8" stroke="#1e2d5a" stroke-width="0.5"/>
+      <polygon points="633,380 638,380 640,386 638,392 633,392 631,386" fill="white" opacity="0.8" stroke="#1e2d5a" stroke-width="0.5"/>
+      <ellipse cx="285" cy="74" rx="16" ry="8" fill="#c8b87a" stroke="#a89850" stroke-width="1" opacity="0.8"/>
+      <text x="285" y="77" text-anchor="middle" font-size="6" fill="#1e2d5a">MOUND</text>
+      <ellipse cx="285" cy="154" rx="16" ry="8" fill="#c8b87a" stroke="#a89850" stroke-width="1" opacity="0.8"/>
+      <text x="285" y="157" text-anchor="middle" font-size="6" fill="#1e2d5a">MOUND</text>
+      <ellipse cx="285" cy="234" rx="16" ry="8" fill="#c8b87a" stroke="#a89850" stroke-width="1" opacity="0.8"/>
+      <text x="285" y="237" text-anchor="middle" font-size="6" fill="#1e2d5a">MOUND</text>
+      <rect x="246" y="65" width="17" height="14" rx="2" fill="#1e2d5a" opacity="0.65"/>
+      <text x="254" y="75" text-anchor="middle" font-size="6" fill="white" font-weight="500">PM</text>
+      <rect x="246" y="145" width="17" height="14" rx="2" fill="#1e2d5a" opacity="0.65"/>
+      <text x="254" y="155" text-anchor="middle" font-size="6" fill="white" font-weight="500">PM</text>
+      <rect x="246" y="225" width="17" height="14" rx="2" fill="#1e2d5a" opacity="0.65"/>
+      <text x="254" y="235" text-anchor="middle" font-size="6" fill="white" font-weight="500">PM</text>
+      <text x="439" y="56" text-anchor="middle" font-size="12" font-weight="600" fill="#1e2d5a">MAIN BATTING CAGE</text>
+      <text x="439" y="69" text-anchor="middle" font-size="8" fill="#1e2d5a" opacity="0.65">Subdivide: 5 tunnel lanes  -  Open config: full 70'+ x 60'</text>
+      <text x="439" y="106" text-anchor="middle" font-size="8" fill="#2a5a35">Lane 1 - 70' full pitching distance</text>
+      <text x="439" y="186" text-anchor="middle" font-size="8" fill="#2a5a35">Lane 2 - 70' full pitching distance</text>
+      <text x="439" y="266" text-anchor="middle" font-size="8" fill="#2a5a35">Lane 3 - 70' full pitching distance</text>
+      <text x="439" y="346" text-anchor="middle" font-size="8" fill="#2a5a35">Lane 4 - 55' / short toss / live BP</text>
+      <text x="439" y="408" text-anchor="middle" font-size="8" fill="#2a5a35">Lane 5 - 55' / pitchers / bullpen</text>
+
+      <!-- OPEN PERFORMANCE FLOOR -->
+      <rect x="34" y="34" width="198" height="402" fill="#e6ecf6" stroke="#1e2d5a" stroke-width="2"/>
+      <rect x="34" y="34" width="38" height="402" fill="url(#sp)"/>
+      <rect x="34" y="34" width="38" height="402" fill="#1e2d5a" opacity="0.03"/>
+      <line x1="53" y1="44" x2="53" y2="426" stroke="#c8b87a" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <rect x="36" y="44" width="34" height="12" rx="2" fill="#c8b87a" opacity="0.75"/>
+      <text x="53" y="53" text-anchor="middle" font-size="7" fill="#1e2d5a" font-weight="500">START</text>
+      <rect x="36" y="418" width="34" height="12" rx="2" fill="#c8b87a" opacity="0.75"/>
+      <text x="53" y="427" text-anchor="middle" font-size="7" fill="#1e2d5a" font-weight="500">FINISH</text>
+      <text x="53" y="238" text-anchor="middle" font-size="7" fill="#1e2d5a" opacity="0.65" transform="rotate(-90 53 238)">30-YD SPRINT LANE</text>
+      <line x1="72" y1="34" x2="72" y2="240" stroke="#1e2d5a" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.25"/>
+      <line x1="34" y1="240" x2="232" y2="240" stroke="#1e2d5a" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.25"/>
+      <line x1="34" y1="350" x2="232" y2="350" stroke="#1e2d5a" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.2"/>
+      <rect x="78" y="52" width="26" height="44" rx="2" fill="#1e2d5a" opacity="0.12" stroke="#1e2d5a" stroke-width="1"/>
+      <rect x="81" y="55" width="20" height="5" rx="1" fill="#1e2d5a" opacity="0.2"/>
+      <rect x="81" y="87" width="20" height="5" rx="1" fill="#1e2d5a" opacity="0.2"/>
+      <rect x="112" y="52" width="26" height="44" rx="2" fill="#1e2d5a" opacity="0.12" stroke="#1e2d5a" stroke-width="1"/>
+      <rect x="115" y="55" width="20" height="5" rx="1" fill="#1e2d5a" opacity="0.2"/>
+      <rect x="115" y="87" width="20" height="5" rx="1" fill="#1e2d5a" opacity="0.2"/>
+      <rect x="148" y="52" width="72" height="16" rx="2" fill="#1e2d5a" opacity="0.10" stroke="#1e2d5a" stroke-width="1"/>
+      <text x="184" y="63" text-anchor="middle" font-size="6" fill="#1e2d5a">DUMBBELL RACK</text>
+      <rect x="78" y="108" width="36" height="50" rx="3" fill="#1e2d5a" opacity="0.10" stroke="#1e2d5a" stroke-width="1"/>
+      <text x="96" y="136" text-anchor="middle" font-size="6" fill="#1e2d5a">CABLE</text>
+      <rect x="122" y="112" width="48" height="12" rx="2" fill="#1e2d5a" opacity="0.09" stroke="#1e2d5a" stroke-width="0.8"/>
+      <rect x="122" y="130" width="48" height="12" rx="2" fill="#1e2d5a" opacity="0.09" stroke="#1e2d5a" stroke-width="0.8"/>
+      <rect x="122" y="148" width="48" height="12" rx="2" fill="#1e2d5a" opacity="0.09" stroke="#1e2d5a" stroke-width="0.8"/>
+      <line x1="72" y1="36" x2="72" y2="238" stroke="#1e2d5a" stroke-width="3" opacity="0.15"/>
+      <rect x="72" y="244" width="154" height="100" fill="#f0e8c8" opacity="0.55"/>
+      <rect x="72" y="244" width="154" height="100" fill="none" stroke="#c8b87a" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <rect x="80" y="257" width="34" height="26" rx="2" fill="#c8b87a" opacity="0.22" stroke="#a89850" stroke-width="1"/>
+      <text x="97" y="273" text-anchor="middle" font-size="7" fill="#1e2d5a">VALD</text>
+      <rect x="122" y="257" width="28" height="26" rx="2" fill="#c8b87a" opacity="0.22" stroke="#a89850" stroke-width="1"/>
+      <text x="136" y="273" text-anchor="middle" font-size="6.5" fill="#1e2d5a">PROTEUS</text>
+      <rect x="158" y="257" width="32" height="26" rx="2" fill="#c8b87a" opacity="0.22" stroke="#a89850" stroke-width="1"/>
+      <text x="174" y="273" text-anchor="middle" font-size="6.5" fill="#1e2d5a">SNPT</text>
+      <circle cx="218" cy="248" r="8" fill="#1e2d5a" opacity="0.28"/>
+      <text x="218" y="251" text-anchor="middle" font-size="5.5" fill="white">TM</text>
+      <rect x="78" y="368" width="58" height="8" rx="1" fill="#1e2d5a" opacity="0.14"/>
+      <rect x="78" y="380" width="58" height="8" rx="1" fill="#1e2d5a" opacity="0.14"/>
+      <rect x="78" y="392" width="58" height="8" rx="1" fill="#1e2d5a" opacity="0.14"/>
+      <line x1="72" y1="358" x2="224" y2="358" stroke="#1e2d5a" stroke-width="1" stroke-dasharray="4,6" opacity="0.25"/>
+      <circle cx="72" cy="412" r="5" fill="#c8b87a" stroke="#a89850" stroke-width="1"/>
+      <circle cx="72" cy="424" r="5" fill="#c8b87a" stroke="#a89850" stroke-width="1"/>
+      <line x1="72" y1="412" x2="72" y2="424" stroke="#a89850" stroke-width="1.5"/>
+      <circle cx="222" cy="412" r="5" fill="#c8b87a" stroke="#a89850" stroke-width="1"/>
+      <circle cx="222" cy="424" r="5" fill="#c8b87a" stroke="#a89850" stroke-width="1"/>
+      <line x1="222" y1="412" x2="222" y2="424" stroke="#a89850" stroke-width="1.5"/>
+      <text x="147" y="420" text-anchor="middle" font-size="6.5" fill="#1e2d5a" opacity="0.55">DASHR TIMING GATES</text>
+      <text x="153" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1e2d5a">OPEN PERFORMANCE FLOOR</text>
+      <text x="153" y="64" text-anchor="middle" font-size="7.5" fill="#1e2d5a" opacity="0.6">~3,400 SF  -  no walls between zones</text>
+      <text x="153" y="92" text-anchor="middle" font-size="8" fill="#1e2d5a" opacity="0.45">- STRENGTH &amp; WEIGHT -</text>
+      <text x="153" y="255" text-anchor="middle" font-size="8" fill="#a89850">- CURVE TESTING -</text>
+      <text x="153" y="354" text-anchor="middle" font-size="8" fill="#1e2d5a" opacity="0.45">- SPEED &amp; AGILITY -</text>
+      <rect x="34" y="436" width="198" height="38" fill="#d8d4cc" stroke="#888780" stroke-width="1.5"/>
+      <path d="M54 448 L178 448 L178 466 L54 466 Z" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+      <path d="M54 448 L72 458 L178 458" fill="none" stroke="#5F5E5A" stroke-width="1"/>
+      <text x="133" y="455" text-anchor="middle" font-size="8" font-weight="600" fill="#2C2C2A">LOBBY / CHECK-IN</text>
+      <rect x="32" y="32" width="616" height="444" rx="3" fill="none" stroke="#1e2d5a" stroke-width="3"/>
+      <line x1="232" y1="32" x2="232" y2="436" stroke="#1e2d5a" stroke-width="3"/>
+      <rect x="104" y="476" width="52" height="4" rx="1" fill="#f3f1eb"/>
+      <path d="M104 476 Q130 452 156 476" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <rect x="232" y="396" width="5" height="36" fill="#f3f1eb"/>
+      <path d="M232 396 Q250 396 250 414" fill="none" stroke="#888780" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <line x1="34" y1="20" x2="648" y2="20" stroke="#888780" stroke-width="0.8"/>
+      <line x1="34" y1="16" x2="34" y2="24" stroke="#888780" stroke-width="0.8"/>
+      <line x1="648" y1="16" x2="648" y2="24" stroke="#888780" stroke-width="0.8"/>
+      <text x="341" y="17" text-anchor="middle" font-size="8" fill="#5F5E5A">~150 ft</text>
+      <line x1="18" y1="34" x2="18" y2="436" stroke="#888780" stroke-width="0.8"/>
+      <line x1="14" y1="34" x2="22" y2="34" stroke="#888780" stroke-width="0.8"/>
+      <line x1="14" y1="436" x2="22" y2="436" stroke="#888780" stroke-width="0.8"/>
+      <text x="9" y="238" text-anchor="middle" font-size="8" fill="#5F5E5A" transform="rotate(-90 9 238)">~60 ft</text>
+      <line x1="232" y1="454" x2="648" y2="454" stroke="#1e2d5a" stroke-width="0.7" opacity="0.4"/>
+      <text x="440" y="466" text-anchor="middle" font-size="7.5" fill="#1e2d5a" opacity="0.55">Cage ~110ft x 60ft (~5,200 SF)</text>
+      <text x="132" y="466" text-anchor="middle" font-size="7.5" fill="#5F5E5A">Perf floor ~40ft wide</text>
+      <g transform="translate(658,48)">
+        <circle cx="0" cy="0" r="10" fill="none" stroke="#888780" stroke-width="0.8"/>
+        <polygon points="0,-8 3,0 0,-2 -3,0" fill="#1e2d5a"/>
+        <text x="0" y="5" text-anchor="middle" font-size="7" fill="#1e2d5a">N</text>
+      </g>
+      <rect x="554" y="473" width="80" height="4" fill="#1e2d5a"/>
+      <rect x="554" y="473" width="40" height="4" fill="white"/>
+      <text x="554" y="484" font-size="7" fill="#5F5E5A">0</text>
+      <text x="591" y="484" font-size="7" fill="#5F5E5A">25ft</text>
+      <text x="630" y="484" font-size="7" fill="#5F5E5A">50ft</text>
+    </svg>
+
+    <div class="leg">
+      <div class="leg-item"><div class="leg-sw" style="background:#e0ede7;border:2px solid #1e2d5a;"></div>Main batting cage - 5 lanes, subdividable</div>
+      <div class="leg-item"><div class="leg-sw" style="background:#e6ecf6;border:1.5px solid #1e2d5a;"></div>Open performance floor</div>
+      <div class="leg-item"><div class="leg-sw" style="background:#f0e8c8;border:1.5px solid #c8b87a;"></div>Curve Testing zone</div>
+      <div class="leg-item"><div class="leg-sw" style="background:#c8b87a;opacity:.75;border:1px solid #a89850;"></div>30-yd sprint lane + Dashr gates</div>
+      <div class="leg-item"><div class="leg-sw" style="background:#d8d4cc;border:1px solid #888780;"></div>Lobby / check-in</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Zone breakdown - 9,000 SF</h3>
+        <div class="row"><span>Main cage (5-lane subdivide)</span><span class="v">~5,200 SF</span></div>
+        <div class="row"><span>Open performance floor</span><span class="v">~3,400 SF</span></div>
+        <div class="row"><span style="padding-left:12px;color:var(--hint);">- Strength &amp; weight</span><span class="v" style="font-size:12px;">~1,100 SF</span></div>
+        <div class="row"><span style="padding-left:12px;color:var(--hint);">- Curve Testing zone</span><span class="v" style="font-size:12px;">~800 SF</span></div>
+        <div class="row"><span style="padding-left:12px;color:var(--hint);">- Speed &amp; agility</span><span class="v" style="font-size:12px;">~1,500 SF</span></div>
+        <div class="row"><span>Lobby / check-in</span><span class="v">~250 SF</span></div>
+        <div class="row"><span>Restrooms (existing shell)</span><span class="v">~150 SF</span></div>
+        <div class="row" style="font-weight:600;"><span>Total</span><span class="v">~9,000 SF</span></div>
+      </div>
+      <div class="card">
+        <h3>30-yard sprint lane</h3>
+        <div class="row"><span>Lane length</span><span class="v">90 ft - full wall-to-wall</span></div>
+        <div class="row"><span>Lane width</span><span class="v">~7 ft clear</span></div>
+        <div class="row"><span>Orientation</span><span class="v">Full length of perf floor</span></div>
+        <div class="row"><span>Timing</span><span class="v">Dashr 4-gate (~$1,300)</span></div>
+        <div class="row"><span>Surface</span><span class="v">Commercial nylon turf</span></div>
+        <div class="row"><span>Primary use</span><span class="v">Curve Testing speed assessment</span></div>
+        <div class="row"><span>Secondary</span><span class="v">S&amp;A, sled work, cone drills</span></div>
+      </div>
+    </div>
+    <div class="note">The open performance floor eliminates partition walls between weight, testing, and agility zones - more cost-effective to build and operationally superior since coaches can supervise all three areas simultaneously. The 30-yard sprint lane runs the full 90 ft length along the left wall, providing distance for the Curve Testing speed component and daily S&amp;A work. All Curve Testing equipment (Trackman, VALD, Proteus, Senaptec) is provided via Curve Sports lease - no capital purchase required.</div>
+  </div>
+
+  <!-- ============ BUILDOUT TAB ============ -->
+  <div class="section" id="tab-buildout">
+    <h2 class="sec-title">Buildout costs</h2>
+    <p class="sec-sub">Assumes a functional industrial flex shell. No TI allowance assumed - full out-of-pocket. No Curve Testing equipment (leased via Curve Sports).</p>
+
+    <div class="shell-box">
+      <div class="h">What the industrial shell already provides - NOT in your buildout</div>
+      <span class="ck">&check;</span>Electrical service (200A+ typical)<br>
+      <span class="ck">&check;</span>Existing restrooms<br>
+      <span class="ck">&check;</span>Office/lobby partition (front of unit)<br>
+      <span class="ck">&check;</span>Concrete slab floor<br>
+      <span class="ck">&check;</span>Existing HVAC (may need supplemental over cage)<br>
+      <span class="ck">&check;</span>Loading/grade-level door for equipment delivery
+    </div>
+
+    <div class="metric-row">
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Buildout</div><div class="val">$168K</div><div class="sub">Equipment + cage + turf + cosmetics</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Total project</div><div class="val">$248K</div><div class="sub">+ 6-mo working capital</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Buildout</div><div class="val">$183K</div><div class="sub">Higher permits + signage</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Total project</div><div class="val">$278K</div><div class="sub">+ 6-mo working capital</div></div>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:46%;">Item</th><th style="width:24%;">Notes / source</th><th style="text-align:right;">Temecula</th><th style="text-align:right;">San Diego</th></tr></thead>
+      <tbody>
+        <tr class="sh"><td colspan="4">Cage system - the core investment</td></tr>
+        <tr><td>Overhead cable suspension structure + anchors</td><td class="tnote">Steel cable + tensioners</td><td style="text-align:right;">$8,000</td><td style="text-align:right;">$8,000</td></tr>
+        <tr><td>#42 commercial poly netting - full cage envelope</td><td class="tnote">~7,800 SF @ $1.80/SF</td><td style="text-align:right;">$14,000</td><td style="text-align:right;">$14,000</td></tr>
+        <tr><td>Retractable divider net panels x 4</td><td class="tnote">~$3,000 ea, roll-up</td><td style="text-align:right;">$12,000</td><td style="text-align:right;">$12,000</td></tr>
+        <tr><td>Installation labor - cage system</td><td class="tnote">Specialist crew, 3-4 days</td><td style="text-align:right;">$6,000</td><td style="text-align:right;">$7,000</td></tr>
+        <tr class="sub"><td>Cage system subtotal</td><td></td><td style="text-align:right;">$40,000</td><td style="text-align:right;">$41,000</td></tr>
+
+        <tr class="sh"><td colspan="4">Turf - largest single line item</td></tr>
+        <tr><td>Commercial sports turf - cage area (5,200 SF)</td><td class="tnote">$11/SF installed CA</td><td style="text-align:right;">$57,200</td><td style="text-align:right;">$57,200</td></tr>
+        <tr><td>Commercial sports turf - perf floor (2,700 SF)</td><td class="tnote">Continuous install</td><td style="text-align:right;">$27,000</td><td style="text-align:right;">$27,000</td></tr>
+        <tr class="sub"><td>Turf subtotal (7,900 SF)</td><td></td><td style="text-align:right;">$84,200</td><td style="text-align:right;">$84,200</td></tr>
+
+        <tr class="sh"><td colspan="4">Baseball equipment</td></tr>
+        <tr><td>Hack Attack 3-wheel pitching machines x 3</td><td class="tnote">$3,499 ea, Sports Attack</td><td style="text-align:right;">$10,500</td><td style="text-align:right;">$10,500</td></tr>
+        <tr><td>Portable pitching mounds x 2</td><td class="tnote">~$1,200 ea</td><td style="text-align:right;">$2,400</td><td style="text-align:right;">$2,400</td></tr>
+        <tr><td>Tees, L-screens, ball buckets (starter)</td><td class="tnote"></td><td style="text-align:right;">$2,500</td><td style="text-align:right;">$2,500</td></tr>
+        <tr class="sub"><td>Baseball equipment subtotal</td><td></td><td style="text-align:right;">$15,400</td><td style="text-align:right;">$15,400</td></tr>
+
+        <tr class="sh"><td colspan="4">Weight room equipment</td></tr>
+        <tr><td>Power racks x 2 + barbells + bumper plates</td><td class="tnote">~$3,000/rack + plates</td><td style="text-align:right;">$8,500</td><td style="text-align:right;">$8,500</td></tr>
+        <tr><td>Dumbbell rack (5-75 lb set)</td><td class="tnote">Commercial hex</td><td style="text-align:right;">$5,500</td><td style="text-align:right;">$5,500</td></tr>
+        <tr><td>Cable / functional trainer x 1</td><td class="tnote"></td><td style="text-align:right;">$3,500</td><td style="text-align:right;">$3,500</td></tr>
+        <tr><td>Adjustable benches x 3, mirrors</td><td class="tnote"></td><td style="text-align:right;">$3,700</td><td style="text-align:right;">$3,700</td></tr>
+        <tr class="sub"><td>Weight room subtotal</td><td></td><td style="text-align:right;">$21,200</td><td style="text-align:right;">$21,200</td></tr>
+
+        <tr class="sh"><td colspan="4">Speed &amp; agility equipment</td></tr>
+        <tr><td>Dashr laser timing system (4-gate)</td><td class="tnote">Sourced Dashr 2025</td><td style="text-align:right;">$1,300</td><td style="text-align:right;">$1,300</td></tr>
+        <tr><td>Ladders, hurdles, cones, resistance kit</td><td class="tnote">Full commercial package</td><td style="text-align:right;">$3,800</td><td style="text-align:right;">$3,800</td></tr>
+        <tr class="sub"><td>Speed &amp; agility subtotal</td><td></td><td style="text-align:right;">$5,100</td><td style="text-align:right;">$5,100</td></tr>
+
+        <tr class="sh"><td colspan="4">Cosmetics, signage &amp; tech</td></tr>
+        <tr><td>Interior paint + CBA branded graphics</td><td class="tnote">Branding, zone labels</td><td style="text-align:right;">$4,500</td><td style="text-align:right;">$4,500</td></tr>
+        <tr><td>Exterior signage (channel letters)</td><td class="tnote">SD permits higher</td><td style="text-align:right;">$7,000</td><td style="text-align:right;">$9,000</td></tr>
+        <tr><td>Lobby reception desk + seating</td><td class="tnote">Clean, not custom</td><td style="text-align:right;">$3,500</td><td style="text-align:right;">$3,500</td></tr>
+        <tr><td>LED high-bay lighting supplement (cage)</td><td class="tnote">4-6 fixtures over cage</td><td style="text-align:right;">$4,000</td><td style="text-align:right;">$4,000</td></tr>
+        <tr><td>Supplemental HVAC unit (cage volume)</td><td class="tnote">If existing undersized</td><td style="text-align:right;">$5,000</td><td style="text-align:right;">$6,000</td></tr>
+        <tr><td>Security cameras + access control</td><td class="tnote">8-cam IP + keypad</td><td style="text-align:right;">$5,500</td><td style="text-align:right;">$5,500</td></tr>
+        <tr><td>TV displays x 4 + WiFi</td><td class="tnote">Lobby + cage</td><td style="text-align:right;">$4,800</td><td style="text-align:right;">$4,800</td></tr>
+        <tr class="sub"><td>Cosmetics &amp; tech subtotal</td><td></td><td style="text-align:right;">$34,300</td><td style="text-align:right;">$37,300</td></tr>
+
+        <tr class="sh"><td colspan="4">Permits &amp; contingency</td></tr>
+        <tr><td>Building permits (change of use)</td><td class="tnote">Riverside Co. simpler; SD higher</td><td style="text-align:right;">$3,500</td><td style="text-align:right;">$7,000</td></tr>
+        <tr><td>Contingency (10%)</td><td class="tnote">On all items above</td><td style="text-align:right;">$20,370</td><td style="text-align:right;">$21,120</td></tr>
+
+        <tr class="tot"><td>Gross buildout total</td><td></td><td style="text-align:right;" class="pos">$168,070</td><td style="text-align:right;" class="pos">$182,520</td></tr>
+        <tr><td>Working capital - 6-month operating buffer</td><td></td><td style="text-align:right;">$80,000</td><td style="text-align:right;">$95,000</td></tr>
+        <tr class="tot"><td style="color:var(--pos);">Total project investment</td><td></td><td style="text-align:right;color:var(--pos);">$248,070</td><td style="text-align:right;color:var(--pos);">$277,520</td></tr>
+      </tbody>
+    </table>
+
+    <div class="highlight"><strong>Turf is ~50% of the buildout.</strong> 7,900 SF of commercial sports nylon is the single biggest check. A turf-installer showroom/portfolio deal may shave $10-15K. The cage system and equipment are fixed costs. Any TI negotiated flows straight to the bottom line since you are not using it for construction anyway.</div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>What's NOT in this buildout</h3>
+        <div style="font-size:13px;line-height:1.9;">
+          <span class="pos" style="font-weight:700;">&check;</span> Electrical service - in unit<br>
+          <span class="pos" style="font-weight:700;">&check;</span> Restrooms - in unit<br>
+          <span class="pos" style="font-weight:700;">&check;</span> Office/lobby partition - in unit<br>
+          <span class="pos" style="font-weight:700;">&check;</span> Concrete slab - in unit<br>
+          <span class="pos" style="font-weight:700;">&check;</span> Trackman, VALD, Proteus, Senaptec - Curve lease<br>
+          <span class="pos" style="font-weight:700;">&check;</span> Major framing / demo / plumbing
+        </div>
+      </div>
+      <div class="card">
+        <h3>Negotiation levers</h3>
+        <div style="font-size:13px;line-height:1.85;">
+          <strong>TI allowance</strong> - even $10-15/SF ($90-135K) covers most of the buildout<br>
+          <strong>Free rent period</strong> - 60-90 days during install (standard on 5-yr NNN)<br>
+          <strong>Turf installer deal</strong> - showroom trade for discount<br>
+          <strong>Used weight equipment</strong> - cut $4-6K via resellers<br>
+          <strong>Phase the weight room</strong> - open lean, add equipment month 6+
+        </div>
+      </div>
+    </div>
+    <div class="note">Turf: nylon 50oz commercial sports turf installed in CA $10-12/SF at scale (Big Bully Turf, Golden Yards 2026). Cage netting: #42 commercial poly ~$1.80/SF (HittingWorld, US Netting). Hack Attack: $3,499 ea (Sports Attack). Dashr 4-gate timing: $1,300. SD permitting is meaningfully higher than Riverside County. Assumes turn-key industrial unit - if HVAC repair, panel upgrade, or plumbing work is needed, add $10-25K.</div>
+  </div>
+
+  <!-- ============ MEMBERSHIPS TAB ============ -->
+  <div class="section" id="tab-memberships">
+    <h2 class="sec-title">Membership model</h2>
+    <p class="sec-sub">All-inclusive performance memberships. Curve Testing (Trackman, VALD, Proteus, Senaptec + reports) embedded in every tier.</p>
+
+    <div class="tier-grid">
+      <div class="tier">
+        <div class="name">Prospect</div>
+        <div class="price">$399<span>/mo per player</span></div>
+        <div class="desc">Individual - core performance membership</div>
+        <div class="ct">Curve Testing 4x/year included (all tiers)</div>
+        <div class="item"><span class="ck">&check;</span>Trackman - VALD - Proteus - Senaptec assessments</div>
+        <div class="item"><span class="ck">&check;</span>Quarterly performance report</div>
+        <div class="item"><span class="ck">&check;</span>Unlimited cage &amp; facility access</div>
+        <div class="item"><span class="ck">&check;</span>2 private lessons/mo</div>
+        <div class="item"><span class="ck">&check;</span>Group speed &amp; agility sessions</div>
+        <div class="item"><span class="ck">&check;</span>Strength &amp; weight room access</div>
+        <div class="item"><span class="xk">&times;</span>Personalized training plan not included</div>
+        <div class="item"><span class="xk">&times;</span>Between-test coaching not included</div>
+      </div>
+      <div class="tier feat">
+        <div class="badge">Most popular</div>
+        <div class="name">Elite</div>
+        <div class="price">$499<span>/mo per player</span></div>
+        <div class="desc">Individual - full performance science + coaching</div>
+        <div class="ct">Curve Testing 4x/year included (all tiers)</div>
+        <div class="item"><span class="ck">&check;</span>Trackman - VALD - Proteus - Senaptec assessments</div>
+        <div class="item"><span class="ck">&check;</span>Quarterly report + trend analysis</div>
+        <div class="item"><span class="ck">&check;</span>Everything in Prospect</div>
+        <div class="item"><span class="ck">&check;</span>6 private lessons/mo (priority)</div>
+        <div class="item"><span class="ck">&check;</span>Personalized training plan off test data</div>
+        <div class="item"><span class="ck">&check;</span>Monthly 1:1 performance coaching check-in</div>
+        <div class="item"><span class="ck">&check;</span>Between-cycle progress tracking</div>
+      </div>
+      <div class="tier">
+        <div class="name">Team / Org</div>
+        <div class="price">$2,999<span>/mo flat per team</span></div>
+        <div class="desc">Up to 18 players - org-level program</div>
+        <div class="ct">Curve Testing 4x/year - full roster</div>
+        <div class="item"><span class="ck">&check;</span>Trackman - VALD - Proteus - Senaptec, all 18</div>
+        <div class="item"><span class="ck">&check;</span>Org-level report + roster benchmarking</div>
+        <div class="item"><span class="ck">&check;</span>2 dedicated facility blocks/week</div>
+        <div class="item"><span class="ck">&check;</span>Group coaching - hitting, S&amp;A, strength</div>
+        <div class="item"><span class="ck">&check;</span>Trackman live team sessions</div>
+        <div class="item"><span class="ck">&check;</span>Coach portal: roster data dashboard</div>
+        <div class="item"><span class="ck">&check;</span>~$166/player/mo for 18-player roster</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h3>Membership economics at stabilization (month 18)</h3>
+      <div class="row"><span>Prospect members</span><span class="v">35 x $399 = $13,965/mo</span></div>
+      <div class="row"><span>Elite members</span><span class="v">55 x $499 = $27,445/mo</span></div>
+      <div class="row"><span>Team/org accounts</span><span class="v">8 x $2,999 = $23,992/mo</span></div>
+      <div class="row" style="font-weight:600;"><span>Total MRR at stabilization</span><span class="v pos">$65,402/mo</span></div>
+      <div class="row"><span>Curve Testing cost (234 players x $33.33/mo)</span><span class="v neg">-$7,800/mo</span></div>
+      <div class="row" style="font-weight:600;"><span>Net revenue after testing costs</span><span class="v pos">$57,602/mo</span></div>
+    </div>
+    <div class="note">Testing cost: $100/player x 4 tests/yr / 12 months = $33/player/mo across all 234 players (90 individual + 144 team). The differentiator between tiers is what the facility does with the data: Prospect gets the report, Elite gets the coaching layer that acts on it - a defensible $100/mo gap. At $399-$499, you are consolidating $800-1,200/mo that families already spend across fragmented lessons, training, and assessments.</div>
+  </div>
+
+  <!-- ============ P&L TAB ============ -->
+  <div class="section" id="tab-pl">
+    <h2 class="sec-title">P&amp;L comparison</h2>
+    <p class="sec-sub">Stabilized month (month 18) - all membership tiers full. Side by side, Temecula vs San Diego.</p>
+
+    <div class="metric-row">
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Monthly revenue</div><div class="val">$65.4K</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> EBITDA</div><div class="val pos">$18.5K</div><div class="sub">28% margin</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Monthly revenue</div><div class="val">$65.4K</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> EBITDA</div><div class="val pos">$13.9K</div><div class="sub">21% margin</div></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Line item</th><th style="text-align:right;">T Monthly</th><th style="text-align:right;">T Annual</th><th style="text-align:right;">SD Monthly</th><th style="text-align:right;">SD Annual</th></tr></thead>
+      <tbody>
+        <tr class="sh"><td colspan="5">Revenue</td></tr>
+        <tr><td>Prospect (35 x $399)</td><td style="text-align:right;">$13,965</td><td style="text-align:right;">$167,580</td><td style="text-align:right;">$13,965</td><td style="text-align:right;">$167,580</td></tr>
+        <tr><td>Elite (55 x $499)</td><td style="text-align:right;">$27,445</td><td style="text-align:right;">$329,340</td><td style="text-align:right;">$27,445</td><td style="text-align:right;">$329,340</td></tr>
+        <tr><td>Team/org (8 x $2,999)</td><td style="text-align:right;">$23,992</td><td style="text-align:right;">$287,904</td><td style="text-align:right;">$23,992</td><td style="text-align:right;">$287,904</td></tr>
+        <tr class="sub"><td>Total revenue</td><td style="text-align:right;">$65,402</td><td style="text-align:right;">$784,824</td><td style="text-align:right;">$65,402</td><td style="text-align:right;">$784,824</td></tr>
+        <tr class="sh"><td colspan="5">Direct costs</td></tr>
+        <tr><td>Curve Testing (234 players, 4x/yr amortized)</td><td style="text-align:right;" class="neg">-$7,800</td><td style="text-align:right;" class="neg">-$93,600</td><td style="text-align:right;" class="neg">-$7,800</td><td style="text-align:right;" class="neg">-$93,600</td></tr>
+        <tr class="sub"><td style="color:var(--pos);">Gross profit</td><td style="text-align:right;color:var(--pos);">$57,602</td><td style="text-align:right;color:var(--pos);">$691,224</td><td style="text-align:right;color:var(--pos);">$57,602</td><td style="text-align:right;color:var(--pos);">$691,224</td></tr>
+        <tr class="sh"><td colspan="5">Operating expenses</td></tr>
+        <tr><td>Base rent + NNN</td><td style="text-align:right;" class="neg">-$15,225</td><td style="text-align:right;" class="neg">-$182,700</td><td style="text-align:right;" class="neg">-$19,875</td><td style="text-align:right;" class="neg">-$238,500</td></tr>
+        <tr><td>GM / head coach (full-time, $90K/yr)</td><td style="text-align:right;" class="neg">-$7,500</td><td style="text-align:right;" class="neg">-$90,000</td><td style="text-align:right;" class="neg">-$7,500</td><td style="text-align:right;" class="neg">-$90,000</td></tr>
+        <tr><td>Part-time coaches x 3 ($2,800/mo)</td><td style="text-align:right;" class="neg">-$8,400</td><td style="text-align:right;" class="neg">-$100,800</td><td style="text-align:right;" class="neg">-$8,400</td><td style="text-align:right;" class="neg">-$100,800</td></tr>
+        <tr><td>Utilities</td><td style="text-align:right;" class="neg">-$2,400</td><td style="text-align:right;" class="neg">-$28,800</td><td style="text-align:right;" class="neg">-$2,400</td><td style="text-align:right;" class="neg">-$28,800</td></tr>
+        <tr><td>Insurance (GL + property)</td><td style="text-align:right;" class="neg">-$1,500</td><td style="text-align:right;" class="neg">-$18,000</td><td style="text-align:right;" class="neg">-$1,500</td><td style="text-align:right;" class="neg">-$18,000</td></tr>
+        <tr><td>Software &amp; tech</td><td style="text-align:right;" class="neg">-$550</td><td style="text-align:right;" class="neg">-$6,600</td><td style="text-align:right;" class="neg">-$550</td><td style="text-align:right;" class="neg">-$6,600</td></tr>
+        <tr><td>Marketing &amp; member acquisition</td><td style="text-align:right;" class="neg">-$2,000</td><td style="text-align:right;" class="neg">-$24,000</td><td style="text-align:right;" class="neg">-$2,000</td><td style="text-align:right;" class="neg">-$24,000</td></tr>
+        <tr><td>Supplies &amp; maintenance</td><td style="text-align:right;" class="neg">-$900</td><td style="text-align:right;" class="neg">-$10,800</td><td style="text-align:right;" class="neg">-$900</td><td style="text-align:right;" class="neg">-$10,800</td></tr>
+        <tr><td>Miscellaneous</td><td style="text-align:right;" class="neg">-$600</td><td style="text-align:right;" class="neg">-$7,200</td><td style="text-align:right;" class="neg">-$600</td><td style="text-align:right;" class="neg">-$7,200</td></tr>
+        <tr class="tot"><td>EBITDA</td><td style="text-align:right;" class="pos">$18,527</td><td style="text-align:right;" class="pos">$222,324</td><td style="text-align:right;" class="pos">$13,877</td><td style="text-align:right;" class="pos">$166,524</td></tr>
+        <tr class="tot"><td>EBITDA margin</td><td style="text-align:right;" class="pos">28%</td><td style="text-align:right;color:var(--hint);">-</td><td style="text-align:right;" class="pos">21%</td><td style="text-align:right;color:var(--hint);">-</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Staffing: 1 full-time GM/head coach ($90K/yr) who runs the floor and leads team training, plus 3 part-time coaches (~20 hrs/wk each). Coaching costs partially offset by lesson revenue embedded in membership - coaches deliver real product, not pure overhead. Curve Testing is ~12% of gross revenue at stabilization. The only difference between locations is rent: SD costs $4,650/mo more, which is the entire EBITDA gap.</div>
+  </div>
+
+  <!-- ============ PROJECTIONS TAB ============ -->
+  <div class="section" id="tab-projections">
+    <h2 class="sec-title">36-month projections</h2>
+    <p class="sec-sub">Ramp from opening through stabilization at month 16. Both locations cash-flow positive well before month 12.</p>
+
+    <div class="metric-row">
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Breakeven</div><div class="val" id="t-be">Month 9</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> 3-yr EBITDA</div><div class="val pos" id="t-3yr">$325K</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Breakeven</div><div class="val" id="sd-be">Month 11</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> 3-yr EBITDA</div><div class="val pos" id="sd-3yr">$157K</div></div>
+    </div>
+
+    <div class="chart-legend">
+      <span><span class="sw" style="background:#1e2d5a;"></span>Temecula</span>
+      <span><span class="sw" style="background:#a89850;border-top:2px dashed #a89850;"></span>San Diego</span>
+    </div>
+    <div class="chart-wrap"><canvas id="projChart"></canvas></div>
+
+    <table>
+      <thead><tr><th>Period</th><th style="text-align:right;">T Revenue</th><th style="text-align:right;">T EBITDA</th><th style="text-align:right;">SD Revenue</th><th style="text-align:right;">SD EBITDA</th></tr></thead>
+      <tbody id="proj-tbody"></tbody>
+    </table>
+    <div class="note">Ramp assumes a strong pre-opening campaign - target 15-20 members committed before opening day. Month 1 at 15% capacity is ~14 individual members + 1 team. Leverage Curve Sports relationships and the travel-baseball network for team presales 90 days before opening. Both locations reach positive monthly EBITDA in the same month - Temecula's lower rent doesn't separate breakeven timing materially at these price points.</div>
+  </div>
+
+  <!-- ============ RETURNS TAB ============ -->
+  <div class="section" id="tab-returns">
+    <h2 class="sec-title">Investment return</h2>
+    <p class="sec-sub">No TI assumed - full out-of-pocket investment. Any TI negotiated is upside to these returns.</p>
+
+    <div class="metric-row">
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Total investment</div><div class="val">$248K</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-t">Temecula</span> Cash-on-cash</div><div class="val pos">90%</div><div class="sub">Stabilized EBITDA / investment</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Total investment</div><div class="val">$278K</div></div>
+      <div class="metric"><div class="lbl"><span class="badge-sd">San Diego</span> Cash-on-cash</div><div class="val pos">60%</div><div class="sub">Stabilized EBITDA / investment</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3><span class="badge-t">Temecula</span> 5-year return</h3>
+        <div class="row"><span>Total investment (no TI)</span><span class="v">$248,070</span></div>
+        <div class="row"><span>Year 1 EBITDA (ramp deficit)</span><span class="v neg">-$110,708</span></div>
+        <div class="row"><span>Year 2 EBITDA</span><span class="v pos">$213,074</span></div>
+        <div class="row"><span>Year 3 EBITDA</span><span class="v pos">$222,324</span></div>
+        <div class="row"><span>Year 4 EBITDA (stabilized)</span><span class="v pos">$222,324</span></div>
+        <div class="row"><span>Year 5 EBITDA (stabilized)</span><span class="v pos">$222,324</span></div>
+        <div class="row"><span>Exit value (4.0x stabilized EBITDA)</span><span class="v pos">$889,296</span></div>
+        <div class="row" style="font-weight:600;"><span>Total 5-yr return</span><span class="v pos">$1,658,634</span></div>
+        <div class="row" style="font-weight:600;"><span>5-yr MOIC</span><span class="v pos">6.7x</span></div>
+      </div>
+      <div class="card">
+        <h3><span class="badge-sd">San Diego</span> 5-year return</h3>
+        <div class="row"><span>Total investment (no TI)</span><span class="v">$277,520</span></div>
+        <div class="row"><span>Year 1 EBITDA (ramp deficit)</span><span class="v neg">-$166,508</span></div>
+        <div class="row"><span>Year 2 EBITDA</span><span class="v pos">$157,274</span></div>
+        <div class="row"><span>Year 3 EBITDA</span><span class="v pos">$166,524</span></div>
+        <div class="row"><span>Year 4 EBITDA (stabilized)</span><span class="v pos">$166,524</span></div>
+        <div class="row"><span>Year 5 EBITDA (stabilized)</span><span class="v pos">$166,524</span></div>
+        <div class="row"><span>Exit value (4.0x stabilized EBITDA)</span><span class="v pos">$666,096</span></div>
+        <div class="row" style="font-weight:600;"><span>Total 5-yr return</span><span class="v pos">$1,156,434</span></div>
+        <div class="row" style="font-weight:600;"><span>5-yr MOIC</span><span class="v pos">4.2x</span></div>
+      </div>
+    </div>
+
+    <div class="highlight">Both locations are compelling. Temecula at <strong>90% cash-on-cash</strong> and a <strong>6.7x 5-yr MOIC</strong> is the stronger pure-return play given its lower rent. San Diego generates more total dollars at scale with a deeper market. If sequencing, open Temecula first to prove the model at lower risk, then use that track record to raise capital for San Diego. Negotiating even a modest TI ($10-15/SF) would push both well past these figures.</div>
+    <div class="note">Investment figures are full gross buildout + working capital, no TI. Exit at 4.0x stabilized EBITDA reflects recurring membership contracts, the embedded Curve performance-data stack, and defensible positioning vs commodity cage facilities. The Year 1 ramp deficit is covered by the working capital included in the total investment. 5-yr MOIC includes cumulative EBITDA years 1-5 plus terminal exit value. These are illustrative projections, not guarantees - actual results depend on member acquisition, retention, and execution.</div>
+  </div>
+
+  <div class="footer">
+    <strong>CBA Baseball Performance Facility</strong> - Business plan and financial model prepared for CBA Baseball. Facility design by Curve Sports.<br>
+    Market data sourced from LoopNet, CommercialCafe, CommercialSearch (CA industrial/flex rents, 2026); Big Bully Turf and Golden Yards (CA turf pricing, 2026); Sports Attack, HittingWorld, US Netting, Dashr (equipment pricing, 2025). Figures are estimates for planning purposes and should be validated against actual quotes, lease terms, and local permitting before commitment. Not financial or investment advice.<br><br>
+    <em>Curve Testing equipment (Trackman, VALD, Proteus, Senaptec) provided via Curve Sports lease - not included in buildout capital.</em>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// Tab switching
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='projections') setTimeout(drawChart,50);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// Financial model
+const mbr={pC:35,pR:399,eC:55,eR:499,tC:8,tR:2999,roster:18,curve:100*4/12};
+const rentT=15225, rentSD=19875;
+function getEbitda(rent,ramp){
+  const p=Math.round(mbr.pC*ramp), e=Math.round(mbr.eC*ramp), t=Math.round(mbr.tC*ramp);
+  const rev=p*mbr.pR+e*mbr.eR+t*mbr.tR;
+  const curve=(p+e+t*mbr.roster)*mbr.curve;
+  const opex=rent+7500+8400+2400+1500+550+2000+900+600;
+  return {rev, ebitda:rev-curve-opex};
+}
+const ramp=[.15,.20,.27,.34,.42,.50,.57,.63,.69,.75,.81,.87,.91,.94,.97,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+
+function fmt(n){return '$'+Math.round(Math.abs(n)).toLocaleString();}
+function fmtK(n){return '$'+(Math.round(Math.abs(n)/1000))+'K';}
+
+// Build projections table + metrics
+(function(){
+  const months=Array.from({length:36},(_,i)=>i+1);
+  const tE=months.map(m=>getEbitda(rentT,ramp[m-1]).ebitda);
+  const sdE=months.map(m=>getEbitda(rentSD,ramp[m-1]).ebitda);
+  const tR=months.map(m=>getEbitda(rentT,ramp[m-1]).rev);
+  const sdR=months.map(m=>getEbitda(rentSD,ramp[m-1]).rev);
+  const sum=(a,x,y)=>a.slice(x,y).reduce((p,q)=>p+q,0);
+  const tBE=tE.findIndex(e=>e>0)+1, sdBE=sdE.findIndex(e=>e>0)+1;
+  const tY=[sum(tE,0,12),sum(tE,12,24),sum(tE,24,36)];
+  const sdY=[sum(sdE,0,12),sum(sdE,12,24),sum(sdE,24,36)];
+  document.getElementById('t-be').textContent='Month '+tBE;
+  document.getElementById('sd-be').textContent='Month '+sdBE;
+  document.getElementById('t-3yr').textContent=fmtK(tY[0]+tY[1]+tY[2]);
+  document.getElementById('sd-3yr').textContent=fmtK(sdY[0]+sdY[1]+sdY[2]);
+  const tb=document.getElementById('proj-tbody');
+  const rows=[
+    ['Year 1',sum(tR,0,12),tY[0],sum(sdR,0,12),sdY[0]],
+    ['Year 2',sum(tR,12,24),tY[1],sum(sdR,12,24),sdY[1]],
+    ['Year 3',sum(tR,24,36),tY[2],sum(sdR,24,36),sdY[2]],
+  ];
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r[0]+'</td>'+
+      '<td style="text-align:right;">'+fmt(r[1])+'</td>'+
+      '<td style="text-align:right;" class="'+(r[2]>=0?'pos':'neg')+'">'+(r[2]<0?'-':'')+fmt(r[2])+'</td>'+
+      '<td style="text-align:right;">'+fmt(r[3])+'</td>'+
+      '<td style="text-align:right;" class="'+(r[4]>=0?'pos':'neg')+'">'+(r[4]<0?'-':'')+fmt(r[4])+'</td>';
+    tb.appendChild(tr);
+  });
+  const tot=document.createElement('tr');
+  tot.className='tot';
+  tot.innerHTML='<td>3-yr cumulative EBITDA</td>'+
+    '<td colspan="2" style="text-align:right;" class="pos">'+fmt(tY[0]+tY[1]+tY[2])+'</td>'+
+    '<td colspan="2" style="text-align:right;" class="pos">'+fmt(sdY[0]+sdY[1]+sdY[2])+'</td>';
+  tb.appendChild(tot);
+})();
+
+let chartDrawn=false;
+function drawChart(){
+  if(chartDrawn) return;
+  const ctx=document.getElementById('projChart');
+  if(!ctx) return;
+  const months=Array.from({length:36},(_,i)=>'M'+(i+1));
+  const tE=Array.from({length:36},(_,i)=>getEbitda(rentT,ramp[i]).ebitda);
+  const sdE=Array.from({length:36},(_,i)=>getEbitda(rentSD,ramp[i]).ebitda);
+  new Chart(ctx,{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'Temecula',data:tE,borderColor:'#1e2d5a',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.1},
+      {label:'San Diego',data:sdE,borderColor:'#a89850',backgroundColor:'transparent',borderWidth:2,pointRadius:0,borderDash:[5,4],tension:0.1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:10},autoSkip:true,maxTicksLimit:18},grid:{display:false}},
+        y:{ticks:{callback:v=>'$'+Math.round(v/1000)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.06)'}}
+      }
+    }
+  });
+  chartDrawn=true;
+}
+</script>
+</body>
+</html>
